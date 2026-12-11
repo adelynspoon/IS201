@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Scaler - Adelyn Spoon</title>
+<style>
+  body { font-family: Georgia, serif; background-color: #fff8f0; color: #3b2a1e; margin: 0; padding: 20px; }
+  #wrap { max-width: 620px; margin: 0 auto; background: #ffffff; border: 2px solid #d2a679; padding: 20px; }
+  h1 { color: #8b4513; margin-top: 0; }
+  label { display: block; margin-top: 14px; font-weight: bold; }
+  select, input { font-size: 16px; padding: 6px; margin-top: 4px; width: 100%; box-sizing: border-box; border: 1px solid #8b4513; border-radius: 4px; }
+  button { margin-top: 16px; font-size: 16px; padding: 10px 18px; background-color: #8b4513; color: #ffffff; border: none; border-radius: 4px; cursor: pointer; }
+  button:hover { background-color: #5c3317; }
+  #result { margin-top: 20px; padding: 12px; background-color: #fff3e0; border: 1px solid #d2a679; }
+  #result li { margin-bottom: 4px; }
+  .note { font-size: 14px; color: #6b3410; }
+  a { color: #9a4f12; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Recipe Scaler</h1>
+  <p>Pick a recipe, tell me how many servings you want, and I will do the math!</p>
+
+  <label for="recipe">Recipe</label>
+  <select id="recipe"></select>
+
+  <p id="original" class="note"></p>
+
+  <label for="servings">How many servings do you want?</label>
+  <input type="number" id="servings" min="1" max="500" value="12">
+
+  <button id="scaleBtn">Scale Recipe</button>
+  <button id="resetBtn">Reset</button>
+
+  <div id="result"></div>
+
+  <p><a href="../index.html">&larr; Back to Adelyn's Baking Blog</a></p>
+</div>
+
+<script>
+  // Each recipe: servings it makes, and a list of ingredients (amount, unit, name)
+  var recipes = {
+    cookies: {
+      name: "Chocolate Chip Cookies",
+      servings: 24,
+      ingredients: [
+        { amount: 1, unit: "cup", name: "butter" },
+        { amount: 1, unit: "cup", name: "sugar" },
+        { amount: 2, unit: "", name: "eggs" },
+        { amount: 2.25, unit: "cups", name: "flour" },
+        { amount: 2, unit: "cups", name: "chocolate chips" }
+      ]
+    },
+    banana: {
+      name: "Banana Bread",
+      servings: 10,
+      ingredients: [
+        { amount: 3, unit: "", name: "ripe bananas" },
+        { amount: 0.33, unit: "cup", name: "melted butter" },
+        { amount: 0.75, unit: "cup", name: "sugar" },
+        { amount: 1, unit: "", name: "egg" },
+        { amount: 1.5, unit: "cups", name: "flour" },
+        { amount: 1, unit: "tsp", name: "baking soda" }
+      ]
+    },
+    pancakes: {
+      name: "Pancakes",
+      servings: 4,
+      ingredients: [
+        { amount: 1.5, unit: "cups", name: "flour" },
+        { amount: 1, unit: "tbsp", name: "sugar" },
+        { amount: 1, unit: "tbsp", name: "baking powder" },
+        { amount: 1.25, unit: "cups", name: "milk" },
+        { amount: 1, unit: "", name: "egg" }
+      ]
+    }
+  };
+
+  var recipeSelect = document.getElementById("recipe");
+  var servingsInput = document.getElementById("servings");
+  var resultDiv = document.getElementById("result");
+  var originalP = document.getElementById("original");
+
+  // Fill the drop-down list
+  for (var key in recipes) {
+    var option = document.createElement("option");
+    option.value = key;
+    option.textContent = recipes[key].name;
+    recipeSelect.appendChild(option);
+  }
+
+  // Turn a number like 1.5 into "1 1/2" (rounded to the nearest 1/8)
+  function toFraction(num) {
+    var eighths = Math.round(num * 8);
+    var whole = Math.floor(eighths / 8);
+    var rest = eighths % 8;
+    var fractions = { 0: "", 1: "1/8", 2: "1/4", 3: "3/8", 4: "1/2", 5: "5/8", 6: "3/4", 7: "7/8" };
+    if (eighths === 0) { return "a pinch of"; }
+    if (rest === 0) { return String(whole); }
+    if (whole === 0) { return fractions[rest]; }
+    return whole + " " + fractions[rest];
+  }
+
+  function showOriginal() {
+    var r = recipes[recipeSelect.value];
+    originalP.textContent = "This recipe normally makes " + r.servings + " servings.";
+    servingsInput.value = r.servings;
+  }
+
+  function scaleRecipe() {
+    var r = recipes[recipeSelect.value];
+    var wanted = parseFloat(servingsInput.value);
+    if (isNaN(wanted) || wanted <= 0) {
+      resultDiv.innerHTML = "<p>Please enter a number of servings greater than 0.</p>";
+      return;
+    }
+    var factor = wanted / r.servings;
+    var html = "<h2>" + r.name + " (" + wanted + " servings)</h2>";
+    html += "<p class='note'>Multiplier: " + factor.toFixed(2) + "x</p><ul>";
+    r.ingredients.forEach(function (item) {
+      var text = toFraction(item.amount * factor);
+      var unit = item.unit ? " " + item.unit : "";
+      html += "<li>" + text + unit + " " + item.name + "</li>";
+    });
+    html += "</ul>";
+    resultDiv.innerHTML = html;
+  }
+
+  document.getElementById("scaleBtn").addEventListener("click", scaleRecipe);
+  document.getElementById("resetBtn").addEventListener("click", function () { showOriginal(); scaleRecipe(); });
+  recipeSelect.addEventListener("change", function () { showOriginal(); scaleRecipe(); });
+
+  showOriginal();
+  scaleRecipe();
+</script>
+</body>
+</html>

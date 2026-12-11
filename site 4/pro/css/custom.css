@@ -1,0 +1,40 @@
+/* My custom CSS. It overrides Bootstrap without editing Bootstrap's files. */
+
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #2b2b2b;
+  background-color: #fbf7f2;
+}
+
+.custom-nav {
+  background-color: #4a2c17;
+}
+
+.hero {
+  min-height: 80vh;
+  background-color: #6b3b1f;
+  padding-top: 70px;
+}
+
+.section-title {
+  color: #6b3b1f;
+  border-bottom: 3px solid #d2a679;
+  padding-bottom: 6px;
+  margin-bottom: 24px;
+}
+
+.job-card {
+  border-left: 6px solid #6b3b1f;
+}
+
+.job-card .card-subtitle {
+  color: #5a4a3d;
+}
+
+.custom-footer {
+  background-color: #4a2c17;
+}
+
+html {
+  scroll-padding-top: 70px;
+}
