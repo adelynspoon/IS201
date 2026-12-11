@@ -126,7 +126,7 @@ a:hover {
   text-align: center;
   padding: 10px;
   min-height: 100px;
-  overflow: hidden;
+  overflow: auto;
   background-color: #fff3e0;
   border: 2px solid #d2a679;
 }
